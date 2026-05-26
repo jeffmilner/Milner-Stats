@@ -782,7 +782,7 @@ class WMS_Admin {
 					. sprintf(
 						/* translators: %d: number of rows updated */
 						esc_html__( 'Done. %d rows updated.', 'milner-stats' ),
-						$result
+						absint( $result )
 					)
 					. '</p></div>';
 			}
@@ -907,7 +907,7 @@ class WMS_Admin {
 						printf(
 							/* translators: %d: number of records shown */
 							esc_html__( 'Last %d Internal Referrer Records', 'milner-stats' ),
-							$int_refs_limit
+							absint( $int_refs_limit )
 						);
 						?>
 					</h3>
