@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Milner Stats
- * Plugin URI:        https://github.com/jeffmilner/WP-Milner-Stats
+ * Plugin URI:        https://github.com/jeffmilner/Milner-Stats
  * Description:       Lightweight post view tracking with day, week, month, year, and multi-year breakdowns. No bloat, no external services.
  * Version:           1.1.5
  * Requires at least: 5.8
