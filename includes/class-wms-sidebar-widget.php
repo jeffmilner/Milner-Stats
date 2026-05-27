@@ -82,9 +82,10 @@ class WMS_Sidebar_Widget extends WP_Widget {
 			$meta = [];
 			if ( $show_count ) {
 				$meta[] = sprintf(
-					'<span class="wms-widget-list__views">%s %s</span>',
+					'<span class="wms-widget-list__views">%s %s %s</span>',
 					esc_html( number_format_i18n( $post_obj->views ) ),
-					esc_html( _n( 'view', 'views', $post_obj->views, 'milner-stats' ) )
+					esc_html( _n( 'view', 'views', $post_obj->views, 'milner-stats' ) ),
+					esc_html( self::period_label( $period ) )
 				);
 			}
 			if ( $show_date ) {
@@ -168,7 +169,7 @@ class WMS_Sidebar_Widget extends WP_Widget {
 				name="<?php echo esc_attr( $this->get_field_name( 'show_count' ) ); ?>"
 				value="1" <?php checked( $show_count ); ?>>
 			<label for="<?php echo esc_attr( $this->get_field_id( 'show_count' ) ); ?>">
-				<?php esc_html_e( 'Show view count', 'milner-stats' ); ?>
+				<?php esc_html_e( 'Show view count for selected period', 'milner-stats' ); ?>
 			</label>
 		</p>
 
@@ -207,6 +208,18 @@ class WMS_Sidebar_Widget extends WP_Widget {
 			'show_thumb' => ! empty( $new_instance['show_thumb'] ) ? 1 : 0,
 			'show_date'  => ! empty( $new_instance['show_date'] )  ? 1 : 0,
 		];
+	}
+
+	// ── Helpers ────────────────────────────────────────────────────────────
+
+	private static function period_label( string $period ): string {
+		$labels = [
+			'day'   => __( 'over the last 24 hours', 'milner-stats' ),
+			'week'  => __( 'over the last 7 days',   'milner-stats' ),
+			'month' => __( 'over the last 30 days',  'milner-stats' ),
+			'year'  => __( 'over the last year',     'milner-stats' ),
+		];
+		return $labels[ $period ] ?? $labels['week'];
 	}
 
 	// ── Styles ─────────────────────────────────────────────────────────────
