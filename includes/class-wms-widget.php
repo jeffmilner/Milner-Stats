@@ -15,11 +15,38 @@ class WMS_Widget {
 			'wms_dashboard_widget',
 			__( 'Site Stats', 'milner-stats' ),
 			[ $this, 'render' ],
-			null,
+			[ $this, 'handle_control' ],
 			null,
 			'normal',
 			'high'
 		);
+	}
+
+	public function handle_control() {
+		if (
+			isset( $_POST['widget_id'] ) &&
+			'wms_dashboard_widget' === $_POST['widget_id'] &&
+			current_user_can( 'manage_options' )
+		) {
+			$days = absint( $_POST['wms_widget_days'] ?? 7 );
+			update_option( 'wms_widget_days', max( 1, min( 365, $days ) ), false );
+		}
+
+		$days = absint( get_option( 'wms_widget_days', 7 ) );
+		?>
+		<p>
+			<label for="wms-widget-days">
+				<?php esc_html_e( 'Show views for the last:', 'milner-stats' ); ?>
+			</label>
+			<input type="number"
+				id="wms-widget-days"
+				name="wms_widget_days"
+				value="<?php echo esc_attr( $days ); ?>"
+				min="1" max="365" step="1"
+				style="width:60px; margin-left:6px;">
+			<?php esc_html_e( 'days', 'milner-stats' ); ?>
+		</p>
+		<?php
 	}
 
 	public function render() {
@@ -48,6 +75,24 @@ class WMS_Widget {
 					</div>
 				<?php endforeach; ?>
 			</div>
+
+			<?php
+			$widget_days  = absint( get_option( 'wms_widget_days', 7 ) );
+			$period_count = WMS_Query::get_count_for_days( $widget_days );
+			?>
+			<p class="wms-widget__period-summary">
+				<?php
+				echo wp_kses(
+					sprintf(
+						/* translators: 1: formatted view count, 2: number of days */
+						__( '<strong>%1$s</strong> views in the last %2$d days', 'milner-stats' ),
+						esc_html( number_format_i18n( $period_count ) ),
+						$widget_days
+					),
+					[ 'strong' => [] ]
+				);
+				?>
+			</p>
 
 			<?php if ( ! empty( $top_week ) ) : ?>
 				<h4 style="margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #888;">
@@ -104,6 +149,11 @@ class WMS_Widget {
 			font-size: 11px;
 			color: #777;
 			margin-top: 3px;
+		}
+		.wms-widget__period-summary {
+			margin: 8px 0 4px;
+			font-size: 13px;
+			color: #3c434a;
 		}
 		.wms-widget__top-posts {
 			margin: 0;
