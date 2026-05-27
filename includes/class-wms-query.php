@@ -92,6 +92,40 @@ class WMS_Query {
 	}
 
 	/**
+	 * Get total view count for an arbitrary number of past days.
+	 *
+	 * @param  int $days  Number of days to look back (1–365).
+	 * @return int
+	 */
+	public static function get_count_for_days( int $days ): int {
+		$days      = max( 1, min( 365, $days ) );
+		$cache_key = "count_for_days_{$days}";
+		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
+		if ( false !== $cached ) {
+			return (int) $cached;
+		}
+
+		global $wpdb;
+		$table  = $wpdb->prefix . WMS_TABLE_NAME;
+		$tz     = wp_timezone();
+		$cutoff = ( new \DateTimeImmutable( "-{$days} days", $tz ) )
+			->setTimezone( new \DateTimeZone( 'UTC' ) )
+			->format( 'Y-m-d H:i:s' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- result is cached via wp_cache_get/set in this method.
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is $wpdb->prefix + plugin constant, not user input.
+				"SELECT COUNT(*) FROM {$table} WHERE viewed_at >= %s",
+				$cutoff
+			)
+		);
+
+		wp_cache_set( $cache_key, $count, self::CACHE_GROUP, 5 * MINUTE_IN_SECONDS );
+		return $count;
+	}
+
+	/**
 	 * Get summary counts for all periods at once.
 	 *
 	 * @return array { day: int, week: int, month: int, year: int, total: int }
